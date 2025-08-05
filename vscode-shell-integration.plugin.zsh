@@ -1,21 +1,12 @@
 # VS Code Shell Integration (stable / insiders) zsh plugin
 
-if [[ "$TERM_PROGRAM" != "vscode" ]]; then
-  return
+# Exit if not in VS Code or if shell integration already loaded
+([[ "$TERM_PROGRAM" != "vscode" ]] || [[ "$VSCODE_INJECTION" ]]) && return
+
+if [[ "$TERM_PROGRAM_VERSION" == *"insider"* ]]; then
+  (( $+commands[code-insiders] )) && vscode_cmd=code-insiders
+else
+  (( $+commands[code] )) && vscode_cmd=code
 fi
 
-if [[ -n "$VSCODE" ]] && ! which $VSCODE &>/dev/null; then
-  unset VSCODE
-fi
-
-if [[ -z "$VSCODE" ]]; then
-  if which code &>/dev/null; then
-    VSCODE=code
-  elif which code-insiders &>/dev/null; then
-    VSCODE=code-insiders
-  else
-    return
-  fi
-fi
-
-source "$($VSCODE --locate-shell-integration-path zsh)"
+[[ -n "$vscode_cmd" ]] && source "$($vscode_cmd --locate-shell-integration-path zsh)"
